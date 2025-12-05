@@ -1,0 +1,62 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mycss-glass
+  namespace: devnamespace
+  labels:
+    env: prod
+    app: web
+  annotations: 
+    kubernetes.io/change-cause: "glass-application"
+spec:
+  replicas: 3
+  minReadySeconds: 6
+  selector:
+    matchLabels:
+      app: my-css-glass
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxSurge: 1
+      maxUnavailable: 1
+  template:
+    metadata:
+      name: css-pod 
+      labels:
+        app: my-css-glass
+    spec:
+      containers:
+        - name: css-con
+          image: longflew/mycssimages:glass
+          ports:
+            - containerPort: 80
+              protocol: TCP
+
+          startupProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          readinessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          livenessProbe:
+            httpGet:
+              path: /
+              port: 80
+            initialDelaySeconds: 5
+            periodSeconds: 10
+
+          resources:
+            requests:
+              cpu: "500m"
+              memory: "1500Mi"
+            limits:
+              cpu: "1800m"
+              memory: "7500Mi"
